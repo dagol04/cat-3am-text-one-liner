@@ -21,7 +21,7 @@ const CANDIDATES = [
   "i moved your wedding ring somewhere safe. i'll remember where around 4 a.m. probably. sleep tight.",
   "i licked the butter smooth again so it looks untouched. you're welcome. tomorrow's toast is pre-seasoned.",
   "your toothbrush fell in the sink. unrelated: my teeth have never been cleaner. minty. anyway, breakfast?",
-  "the ice maker dropped ice at 2:58, so i defended the house for six minutes. the cubes live under the fridge now.",
+  "the ice maker dropped ice at 2:58. i defended this house for six full minutes. the cubes live under the fridge now.",
   "i used the talking buttons you bought me: 'outside, outside, outside.' consider this a union vote.",
   "you left the shower dripping for me, right? say yes. i've been in the tub an hour telling it secrets.",
   "i dragged your sock to the water bowl and baptized it. it's clean now. it's also wet forever. you're welcome.",
@@ -74,6 +74,13 @@ const CONCRETE_DETAILS = [
   "chest",
 ];
 
+// Abstract or supernatural payoffs ("hear colors", "my spirit") read
+// like a joke someone wrote about a cat, not a text a cat sent. The
+// brief asks for human and specific, so these cost points. The first
+// draft of this scorer crowned the fly line on twist markers alone;
+// this penalty is the correction.
+const ABSTRACT_PAYOFFS = ["spirit", "colors", "union vote", "legally a"];
+
 // Little hinge words that signal the joke is turning: a confession, a
 // consequence, a consequence that is still true in the morning.
 const TWIST_MARKERS = [
@@ -101,7 +108,11 @@ function scoreCandidate(line) {
 
   // A timestamp two minutes before 3 A.M. is the most honest detail a
   // cat text can carry: something just happened, and you missed it.
-  if (/\d:\d\d/.test(text)) score += 5;
+  // It is also the brief itself, so it outweighs any single prop.
+  if (/\d:\d\d/.test(text)) score += 9;
+
+  // Grounded beats absurd: see ABSTRACT_PAYOFFS above.
+  score -= countHits(text, ABSTRACT_PAYOFFS) * 5;
 
   // Picture-able props, three points each.
   score += countHits(text, CONCRETE_DETAILS) * 3;
